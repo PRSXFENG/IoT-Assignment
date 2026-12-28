@@ -1,0 +1,17 @@
+An ESP32-S3 is at the heart of the board.
+
+It is wired to the following sensors
+
+Bosch BME280 I2C Sensor - Temperature, Humidity, Pressure
+
+Pin 8 - SDA
+Pin 9 - SCL
+
+MQ-2 Smoke Sensor - Smoke
+It is wired to pin 40
+
+Flame sensor - Flame/IR
+It is wired to pin 4
+
+SSD1306 OLED - Display
+It is also wired to the same I2C Bus as the BME280
