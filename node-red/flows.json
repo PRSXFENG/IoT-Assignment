@@ -1,0 +1,706 @@
+[
+    {
+        "id": "f781f290ceb7615d",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "598810f69387d54c",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "127.0.0.1",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "d4a52578da51cdd9",
+        "type": "sqlitedb",
+        "db": "C:\\Users\\aidan\\serverroom.db",
+        "mode": "RWC",
+        "ext": false
+    },
+    {
+        "id": "e8fab9660851ee7c",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false,
+        "allowDebugView": true
+    },
+    {
+        "id": "707c1756e5291bb6",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "9f1ad09217ede4cd",
+        "type": "ui-page",
+        "name": "Server Room",
+        "ui": "e8fab9660851ee7c",
+        "path": "/server-room",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "707c1756e5291bb6",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "3770045905c1129d",
+        "type": "ui-group",
+        "name": "Live Telemetry",
+        "page": "9f1ad09217ede4cd",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "adff1fc03726129e",
+        "type": "mqtt in",
+        "z": "f781f290ceb7615d",
+        "name": "",
+        "topic": "serverroom/esp32-01/telemetry",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "598810f69387d54c",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 240,
+        "wires": [
+            [
+                "1e8cc43d01ca7a6c",
+                "3f67010dcf1479f8"
+            ]
+        ]
+    },
+    {
+        "id": "1e8cc43d01ca7a6c",
+        "type": "debug",
+        "z": "f781f290ceb7615d",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "3f67010dcf1479f8",
+        "type": "function",
+        "z": "f781f290ceb7615d",
+        "name": "Enrich Telemetry",
+        "func": "if (typeof msg.payload !== \"object\" || msg.payload === null) {\n    node.warn(\"Skipping non-JSON payload\");\n    return null;\n}\n\n// Attach arrival time in ISO-8601 UTC (includes ms to measure delivery delay)\nmsg.payload.received_utc = new Date().toISOString();\n\n// Defense-in-depth: clamp smoke to false if the MQ-2 is still warming up\nif (msg.payload.warming_up === true) {\n    msg.payload.smoke = false;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 300,
+        "wires": [
+            [
+                "b14b6f580bb8d062",
+                "da390c27658fd39a"
+            ]
+        ]
+    },
+    {
+        "id": "0119e592b6893d16",
+        "type": "function",
+        "z": "f781f290ceb7615d",
+        "name": "Init Schema",
+        "func": "msg.topic = `\nCREATE TABLE IF NOT EXISTS sensor_readings (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    device_id TEXT NOT NULL,\n    seq INTEGER NOT NULL,\n    captured_utc TEXT NOT NULL,\n    received_utc TEXT NOT NULL,\n    temp_c REAL,\n    hum_pct REAL,\n    pres_hpa REAL,\n    smoke INTEGER NOT NULL DEFAULT 0,\n    flame INTEGER NOT NULL DEFAULT 0,\n    warming_up INTEGER NOT NULL DEFAULT 0\n);\n\nCREATE TABLE IF NOT EXISTS alerts (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    device_id TEXT NOT NULL,\n    reason TEXT NOT NULL,\n    triggered_utc TEXT NOT NULL,\n    acknowledged_utc TEXT,\n    cleared_utc TEXT,\n    status TEXT NOT NULL DEFAULT 'ALERT_ACTIVE'\n);\n`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 60,
+        "wires": [
+            [
+                "e2dcc6dd6e606072"
+            ]
+        ]
+    },
+    {
+        "id": "e2dcc6dd6e606072",
+        "type": "sqlite",
+        "z": "f781f290ceb7615d",
+        "mydb": "d4a52578da51cdd9",
+        "sqlquery": "batch",
+        "sql": "",
+        "name": "Init DB",
+        "x": 630,
+        "y": 60,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "081efb6ea071fa6d",
+        "type": "inject",
+        "z": "f781f290ceb7615d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 190,
+        "y": 60,
+        "wires": [
+            [
+                "0119e592b6893d16"
+            ]
+        ]
+    },
+    {
+        "id": "b14b6f580bb8d062",
+        "type": "function",
+        "z": "f781f290ceb7615d",
+        "name": "Prepare Reading SQL",
+        "func": "const d = msg.payload;\n\nif (!d || !d.device_id) {\n    node.warn(\"Skipping insert: missing device_id in payload\");\n    return null;\n}\n\nmsg.params = {\n    $device_id: d.device_id,\n    $seq: d.seq,\n    $captured_utc: d.captured_utc,\n    $received_utc: d.received_utc,\n    $temp_c: d.temp_c,\n    $hum_pct: d.hum_pct,\n    $pres_hpa: d.pres_hpa,\n    $smoke: d.smoke ? 1 : 0,\n    $flame: d.flame ? 1 : 0,\n    $warming_up: d.warming_up ? 1 : 0\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 300,
+        "wires": [
+            [
+                "dd9dab69aa6c93cb",
+                "d39cdc5c8c54db2d"
+            ]
+        ]
+    },
+    {
+        "id": "dd9dab69aa6c93cb",
+        "type": "sqlite",
+        "z": "f781f290ceb7615d",
+        "mydb": "d4a52578da51cdd9",
+        "sqlquery": "prepared",
+        "sql": "INSERT INTO sensor_readings\n  (device_id, seq, captured_utc, received_utc, temp_c, hum_pct, pres_hpa, smoke, flame, warming_up)\nVALUES\n  ($device_id, $seq, $captured_utc, $received_utc, $temp_c, $hum_pct, $pres_hpa, $smoke, $flame, $warming_up);",
+        "name": "Insert Reading",
+        "x": 1020,
+        "y": 300,
+        "wires": [
+            [
+                "eae6c00730483aca"
+            ]
+        ]
+    },
+    {
+        "id": "eae6c00730483aca",
+        "type": "debug",
+        "z": "f781f290ceb7615d",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1200,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "d39cdc5c8c54db2d",
+        "type": "debug",
+        "z": "f781f290ceb7615d",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "10f09de29f1fdc11",
+        "type": "inject",
+        "z": "f781f290ceb7615d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 160,
+        "wires": [
+            [
+                "998b5a7bfc3f3f80"
+            ]
+        ]
+    },
+    {
+        "id": "998b5a7bfc3f3f80",
+        "type": "sqlite",
+        "z": "f781f290ceb7615d",
+        "mydb": "d4a52578da51cdd9",
+        "sqlquery": "fixed",
+        "sql": "SELECT * FROM sensor_readings ORDER BY id DESC LIMIT 5;",
+        "name": "Read Back Rows",
+        "x": 370,
+        "y": 160,
+        "wires": [
+            [
+                "60d1294db13cb0f0"
+            ]
+        ]
+    },
+    {
+        "id": "60d1294db13cb0f0",
+        "type": "debug",
+        "z": "f781f290ceb7615d",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 560,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "da390c27658fd39a",
+        "type": "function",
+        "z": "f781f290ceb7615d",
+        "name": "Route to Dashboard",
+        "func": "const d = msg.payload;\nif (!d || typeof d !== \"object\") return null;\n\nconst warming = d.warming_up === true;\nconst smokeText = warming\n    ? \"WARMING UP\"\n    : (d.smoke ? \"SMOKE DETECTED\" : \"OK\");\nconst flameText = d.flame ? \"FLAME DETECTED\" : \"OK\";\nconst lastSeenText = `${d.device_id} | seq ${d.seq} | ${d.received_utc}`;\n\nreturn [\n    typeof d.temp_c === \"number\" ? { topic: \"Temp (°C)\", payload: d.temp_c } : null,\n    typeof d.hum_pct === \"number\" ? { topic: \"Humidity (%)\", payload: d.hum_pct } : null,\n    typeof d.pres_hpa === \"number\" ? { topic: \"Pressure (hPa)\", payload: d.pres_hpa } : null,\n    { payload: smokeText },\n    { payload: flameText },\n    { payload: lastSeenText }\n];",
+        "outputs": 6,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 260,
+        "y": 420,
+        "wires": [
+            [
+                "3eb5be71d38c1bb4",
+                "df463672a224f1c3"
+            ],
+            [
+                "757cf0e5eb8d2605"
+            ],
+            [
+                "4e65413ffd729e81"
+            ],
+            [
+                "2899c9967840d525"
+            ],
+            [
+                "965f2678a2af8575"
+            ],
+            [
+                "e5561dad71b773b3"
+            ]
+        ]
+    },
+    {
+        "id": "3eb5be71d38c1bb4",
+        "type": "ui-gauge",
+        "z": "f781f290ceb7615d",
+        "name": "Temp (°C)",
+        "group": "3770045905c1129d",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Temperature",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "4",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": "10",
+        "max": "50",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 520,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "df463672a224f1c3",
+        "type": "ui-chart",
+        "z": "f781f290ceb7615d",
+        "group": "3770045905c1129d",
+        "name": "Temp History",
+        "label": "chart",
+        "order": 7,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 530,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "757cf0e5eb8d2605",
+        "type": "ui-gauge",
+        "z": "f781f290ceb7615d",
+        "name": "Humidity (%)",
+        "group": "3770045905c1129d",
+        "order": 6,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Humidity",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "4",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 530,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4e65413ffd729e81",
+        "type": "ui-text",
+        "z": "f781f290ceb7615d",
+        "group": "3770045905c1129d",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "name": "Pressure (hPa)",
+        "label": "Pressure (hPa)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 540,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "2899c9967840d525",
+        "type": "ui-text",
+        "z": "f781f290ceb7615d",
+        "group": "3770045905c1129d",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "Smoke Sensor",
+        "label": "Smoke Status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 540,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "965f2678a2af8575",
+        "type": "ui-text",
+        "z": "f781f290ceb7615d",
+        "group": "3770045905c1129d",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Flame Sensor",
+        "label": "Flame Status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 540,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "e5561dad71b773b3",
+        "type": "ui-text",
+        "z": "f781f290ceb7615d",
+        "group": "3770045905c1129d",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Last Update",
+        "label": "Last Update",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 530,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "5a19d2809748828d",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-sqlite": "3.0.0",
+            "@flowfuse/node-red-dashboard": "1.41.0"
+        }
+    }
+]
