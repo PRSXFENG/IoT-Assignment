@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS sensor_readings (
     temp_c REAL,
     hum_pct REAL,
     pres_hpa REAL,
-    smoke INTEGER NOT NULL DEFAULT 0, -- No boolean in SQLite, substiute with 0/1
+    smoke INTEGER NOT NULL DEFAULT 0, -- No boolean in SQLite, substitute with 0/1
     flame INTEGER NOT NULL DEFAULT 0, -- Same as above
     warming_up INTEGER NOT NULL DEFAULT 0 -- Smoke sensor needs to warm up before it provides valid readings, this is to detect that
 );
